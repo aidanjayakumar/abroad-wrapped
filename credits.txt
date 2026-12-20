@@ -1,0 +1,291 @@
+Sample travel photography via Unsplash • https://unsplash.com/license
+Resized and converted to WebP for this demo.
+
+sample/los-angeles-1.webp — Venti Views
+https://unsplash.com/photos/palm-trees-with-los-angeles-skyline-at-sunset-_TDdZOgzEoU
+
+sample/los-angeles-2.webp — Jake Blucker
+https://unsplash.com/photos/palm-trees-lining-street-at-sunset-8LlJNFLTEm0
+
+sample/los-angeles-3.webp — Venti Views
+https://unsplash.com/photos/city-skyline-at-dusk-with-highway-traffic-below-3fYHcSWws7k
+
+sample/london-1.webp — Benjamin Davies
+https://unsplash.com/photos/aerial-photography-of-london-skyline-during-daytime-Oja2ty_9ZLM
+
+sample/london-2.webp — Luke Stackpoole
+https://unsplash.com/photos/big-ben-tower-mOEqOtmuPG8
+
+sample/london-3.webp — Marcin Nowak
+https://unsplash.com/photos/big-ben-london-iXqTqC-f6jI
+
+sample/munich-1.webp — Daniel Seßler
+https://unsplash.com/photos/aerial-photo-of-cityscape-during-nighttime-C6l894Q7wpI
+
+sample/munich-2.webp — ian kelsall
+https://unsplash.com/photos/aerial-view-of-city-buildings-during-sunset-MEUvVqkU3QI
+
+sample/munich-3.webp — Denisa-Elena Ficau
+https://unsplash.com/photos/people-gather-in-a-european-square-with-ornate-buildings-BhOTyiciAMA
+
+sample/lisbon-1.webp — Aayush Gupta
+https://unsplash.com/photos/yellow-tram-in-historic-lisbon-street-ljhCEaHYWJ8
+
+sample/lisbon-2.webp — Ekaterina Boltaga
+https://unsplash.com/photos/aerial-view-of-city-buildings-during-daytime-jqkGK3ofxi8
+
+sample/lisbon-3.webp — Svetlana Gumerova
+https://unsplash.com/photos/25-de-abril-bridge-in-lisbon-gOLCAOuc7iA
+
+sample/sintra-1.webp — Max
+https://unsplash.com/photos/a-large-building-on-a-hill-OMf0PLReWDk
+
+sample/sintra-2.webp — Julia Solonina
+https://unsplash.com/photos/pena-palace-in-sintra-portugal-ci19YINguoc
+
+sample/sintra-3.webp — Pascal Bernardon
+https://unsplash.com/photos/colorful-palace-on-a-hill-with-many-tourists-sHi09dNOTqc
+
+sample/krakow-1.webp — Kevin Perez Camacho
+https://unsplash.com/photos/a-large-city-with-a-clock-tower-t-SSPRyqo7c
+
+sample/krakow-2.webp — Anna Krylova
+https://unsplash.com/photos/european-city-square-with-historic-buildings-reflected-in-puddle-Haw3hOY0I3g
+
+sample/krakow-3.webp — Lucas Albuquerque
+https://unsplash.com/photos/black-horses-i-p1zqFros8
+
+sample/vienna-1.webp — Jacek Dylag
+https://unsplash.com/photos/st-stephens-cathedral-skyline-in-vienna-5SjAaqqCCmY
+
+sample/vienna-2.webp — T
+https://unsplash.com/photos/bustling-street-scene-with-a-grand-building-and-green-dome-rzJmmZlHWeY
+
+sample/vienna-3.webp — Theodor Tietze
+https://unsplash.com/photos/grand-historic-building-with-manicured-gardens-and-people-Gz31A1QJY8o
+
+sample/bratislava-1.webp — Martin Katler
+https://unsplash.com/photos/aerial-view-of-city-during-daytime-8rtZkhmqsN4
+
+sample/bratislava-2.webp — Luciani Koroshec
+https://unsplash.com/photos/wet-cobblestone-street-leading-to-a-white-tower-Uu4mldxQlPs
+
+sample/bratislava-3.webp — Martin Katler
+https://unsplash.com/photos/aerial-photography-of-buildings-6PwyzRpf13w
+
+sample/valletta-1.webp — Nick Fewings
+https://unsplash.com/photos/brown-dome-building-inaz3Iqs0LQ
+
+sample/valletta-2.webp — Michail Tsapas
+https://unsplash.com/photos/valletta-street-with-traditional-wooden-balconies-KQyXCoy_8p0
+
+sample/valletta-3.webp — Hombre
+https://unsplash.com/photos/birds-fly-around-a-grand-domed-building-in-a-city-D7Ac9yIPDrk
+
+sample/mdina-1.webp — Mike Nahlii
+https://unsplash.com/photos/photo-of-cathedral-view-ZeoR47X4VSM
+
+sample/mdina-2.webp — David Alfons
+https://unsplash.com/photos/a-horse-drawn-carriage-on-a-cobblestone-street-cY4sSR-VFIQ
+
+sample/mdina-3.webp — Stötzer Balázs
+https://unsplash.com/photos/a-narrow-alley-way-with-green-shutters-and-flowers-U4g9EXiqx_Y
+
+sample/ljubljana-1.webp — detait
+https://unsplash.com/photos/a-bridge-over-a-body-of-water-in-a-city-u3PqtwYP4eU
+
+sample/ljubljana-2.webp — Nejc Soklič
+https://unsplash.com/photos/a-cobblestone-street-between-historic-buildings-leading-to-a-castle-lAbv5fj_Hpo
+
+sample/ljubljana-3.webp — detait
+https://unsplash.com/photos/white-and-brown-concrete-houses-near-green-trees-during-daytime-y9jKnDSy4jo
+
+sample/bled-1.webp — Pavel Matějíček
+https://unsplash.com/photos/picturesque-church-on-an-island-in-a-turquoise-lake-G8Nr6wMQ4ic
+
+sample/bled-2.webp — Rafael Peier
+https://unsplash.com/photos/church-on-an-island-in-a-lake-with-a-castle-O9W40nBWFh8
+
+sample/bled-3.webp — Neven Krcmarek
+https://unsplash.com/photos/a-small-island-with-a-building-on-it-surrounded-by-trees-and-mountains-6gVdwi7qzAo
+
+sample/bohinj-1.webp — Zsolt Cserna
+https://unsplash.com/photos/a-small-bridge-over-a-river-with-a-church-in-the-background-UWbqztKlmSE
+
+sample/bohinj-2.webp — Lea Kobal
+https://unsplash.com/photos/green-mountains-beside-body-of-water-under-blue-sky-during-daytime-2wyEIZGlBdA
+
+sample/bohinj-3.webp — Lea Kobal
+https://unsplash.com/photos/green-trees-beside-lake-during-daytime-sfI0_B5W5Z0
+
+Earth at night • NASA imagery via https://github.com/vasturiano/three-globe/blob/master/example/img/earth-night.jpg
+Borders • Natural Earth via world-atlas, 1:50m
+Inter • Fontsource
+Icons • Lucide
+Route math • D3
+CSV parsing • Papa Parse
+
+Copyright 2010-2026 Mike Bostock
+
+Permission to use, copy, modify, and/or distribute this software for any purpose
+with or without fee is hereby granted, provided that the above copyright notice
+and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
+OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
+TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
+THIS SOFTWARE.
+Google Inc.
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+ISC License
+
+Copyright (c) for portions of Lucide are held by Cole Bemis 2013-2022 as part of Feather (MIT). All other copyright (c) for Lucide are held by Lucide Contributors 2022.
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+The MIT License (MIT)
+
+Copyright (c) 2015 Matthew Holt
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software is furnished to do so,
+subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+Airport mileage and timezone data derived from mwgg/Airports, https://github.com/mwgg/Airports. Ground routes and Madeira coastline are illustrative.
+
+Country and coast outlines • Natural Earth, via world-atlas 2
+https://github.com/topojson/world-atlas
+
+sample/funchal-1.webp — Unsplash
+https://unsplash.com/photos/a-scenic-view-of-a-city-and-a-body-of-water-I3GXE-zNcBA
+
+sample/funchal-2.webp — Unsplash
+https://unsplash.com/photos/a-couple-of-people-riding-a-ski-lift-over-a-city-nvP_ZncANww
+
+sample/funchal-3.webp — Unsplash
+https://unsplash.com/photos/cable-cars-ascend-over-a-coastal-city-with-ocean-background--SSPWyJ4_oE
+
+sample/birmingham-1.webp — Unsplash
+https://unsplash.com/photos/a-body-of-water-filled-with-lots-of-boats-tsTQuqKr4fk
+
+sample/birmingham-2.webp — Unsplash
+https://unsplash.com/photos/a-building-that-has-a-lot-of-circles-on-it-u44HcmdG0Oo
+
+sample/birmingham-3.webp — Unsplash
+https://unsplash.com/photos/cars-on-road-between-high-rise-buildings-during-night-time-zwdkxQZu0Ko

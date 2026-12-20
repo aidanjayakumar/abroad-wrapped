@@ -1,0 +1,17 @@
+<!DOCTYPE html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name=robots content="noindex,nofollow"><title>Abroad Wrapped 2026 • Aidan Jayakumar</title><link rel=stylesheet href=style.css>
+<body class=intro><canvas id=sky></canvas><canvas id=map aria-label="Globe of Aidan’s routes. Drag to rotate and pinch to zoom."></canvas><div id=shade></div>
+<header><button class=brand aria-label="Home" onclick="home()"><span class=logo><i data-lucide=plane></i></span><b>Aidan Jayakumar</b></button>
+<button class=homebtn onclick="home()"><i data-lucide=house></i>Home</button><nav><button onclick="explore()"><i data-lucide=globe-2></i>Explore</button><button onclick="trips()"><i data-lucide=calendar-days></i>Trips</button><button onclick="friends()"><i data-lucide=users></i>Friends</button><button onclick="stats()"><i data-lucide=chart-no-axes-column></i>Stats</button></nav>
+<button id=music aria-expanded=false aria-controls=player onclick="sound()" aria-label="Music options"><span class=bars><em></em><em></em><em></em><em></em><em></em></span><span>VOGUE <small>Don Toliver</small></span><i data-lucide=chevron-down></i></button></header>
+<aside id=player hidden><button aria-label="Close music panel" onclick="hidePlayer()"><i data-lucide=x></i></button></aside>
+<main><div class=kicker><span></span> LONDON &nbsp; / &nbsp; FALL SEMESTER</div><h1>Abroad <br>Wrapped<br><strong>2026</strong></h1>
+<p>September – December &nbsp;·&nbsp; King's College London</p>
+<section><button class=primary onclick="start()"><i data-lucide=play fill=currentColor></i> <span>Play recap<small>Autoplay</small></span></button><button class=glass onclick="go(0)"><i data-lucide=route></i> <span>Timeline<small>Manual</small></span></button></section></main>
+<div id=overview></div><div id=credit></div>
+<div id=tools hidden><button onclick="zoom(1.35)" aria-label="Zoom in"><i data-lucide=plus></i></button><button onclick="zoom(.74)" aria-label="Zoom out"><i data-lucide=minus></i></button><button onclick="explore()" aria-label="Center Europe"><i data-lucide=locate-fixed></i></button></div>
+<div id=recapHUD><div id=calendar><i data-lucide=calendar-days></i><span id=stamp></span></div><div id=awards></div></div><div id=card hidden></div><footer hidden><div id=running></div><div class=controls><b id=modeLabel></b>
+<button id=prevStop aria-label="Previous stop" onclick="step(-1)"><i data-lucide=skip-back></i></button><button id=play onclick="togglePlay()"></button><button id=nextStop aria-label="Next stop" onclick="step(1)"><i data-lucide=skip-forward></i></button>
+<div id=track><input aria-label="Semester timeline" id=seek type=range min=0 step=1><div id=ticks></div></div>
+<button onclick="speed()" id=speed>1×</button><button aria-label="All trips" onclick="trips()"><i data-lucide=list></i></button></div></footer>
+<dialog id=sheet></dialog><dialog id=photo></dialog>
+<script src=d3.min.js></script><script src=lucide.min.js></script><script src=data.js></script><script src=borders.js></script><script src=globe.js></script><script src=app.js></script></body></html>
