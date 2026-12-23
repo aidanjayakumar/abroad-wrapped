@@ -16,7 +16,7 @@ function pathFor(prev,r){
 let total=0
 rows.forEach((r,i)=>{
  r.i=i;r.pos=[+r.Longitude,+r.Latitude];let prev=rows[Math.max(0,i-1)]
- r.path=pathFor(prev,r);r.mi=+r.Miles||r.path.distance*3958.76;r.sum=total+=r.mi;r.pics=r.Photos=='No'?[]:journal.photos[r.Folder]||[];r.people=(r.People=='Solo'?'':r.People).split(';').map(x=>x.trim()).filter(Boolean)
+ r.path=pathFor(prev,r);r.mi=+r.Miles||r.path.distance*3958.76;r.sum=total+=r.mi;r.pics=r.Photos=='No'?[]:journal.photos[r.Folder]||[];r.cover=journal.covers?.[r.Folder]?.src||r.pics[0];r.people=(r.People=='Solo'?'':r.People).split(';').map(x=>x.trim()).filter(Boolean)
 })
 const names=unique(rows.flatMap(r=>r.people)),allTrips=tripNames.filter(n=>rows.some(r=>r.Trip==n&&r.Type=='visit')),counts=(list=rows)=>{let visits=list.filter(r=>['visit','home'].includes(r.Type));return [list.reduce((s,r)=>s+r.mi,0),unique(visits.map(r=>r.Code)).length,unique(visits.map(r=>r.City)).length,list.filter(r=>r.Mode=='plane').length,unique(visits.filter(r=>r.Type=='visit').map(r=>r.Trip)).length,list.length?duration(list[0],list.at(-1)):0]}
 let mode='intro',idx=0,progress=1,playing=false,clock=0,leg=0,rate=1,filter=null,manualCam=false,previous=performance.now(),recap=false
@@ -53,10 +53,10 @@ function hold(i){
  if(i===last)return r.EndDate?3600:1650
  if(rows[i+1]?.Type==='loop')return 0
  if(r.Type==='loop')return 320
- if(r.Type==='home')return i===1?1450:480
+ if(r.Type==='home')return i===1?2300:480
  if(r.Type==='finish')return 1900
  if(!['visit','excursion'].includes(r.Type)||r.Photos==='No')return 0
- return r.pics.length?2500:1750
+ return r.pics.length?3400:2200
 }
 function travelTime(i){
  const r=rows[i]
@@ -67,7 +67,11 @@ function travelTime(i){
  if(r.Mode==='train')return Math.min(1400,770+r.mi*1.4)
  return Math.min(1100,600+r.mi*1.65)
 }
+// Keep each transport leg for the map, with a smaller set of stops for manual navigation.
+const stops=rows.filter((r,i)=>i<=1||i===last||r.Type==='loop'||(['visit','excursion'].includes(r.Type)&&r.Photos!=='No'&&rows[i+1]?.Type!=='loop')).map(r=>r.i)
+const stopIndex=i=>stops.findIndex(n=>n>=i)
 function destination(i){
+ if(!recap)return stops[stopIndex(i)]
  while(i<last&&!hold(i))i++
  return i
 }
@@ -83,10 +87,10 @@ function zoomAt(i){
 }
 function smooth(t){return t*t*(3-2*t)}
 function routeProgress(i,t){
- if(!recap)return smooth(t)
+ if(!recap&&stops.includes(i)&&stops.includes(i-1))return smooth(t)
  // Carry speed through connections. Ease to a stop only at destinations.
- const enter=i===1?1:hold(i-1)?0:rows[i].Mode==='plane'?.4:.85
- const leave=hold(i)?0:rows[i].Mode==='plane'?.4:.85
+ const enter=i===1?1:(recap?hold(i-1):stops.includes(i-1))?0:rows[i].Mode==='plane'?.4:.85
+ const leave=(recap?hold(i):stops.includes(i))?0:rows[i].Mode==='plane'?.4:.85
  return smooth(t)+t*(1-t)*((1-t)*enter-t*leave)
 }
 function stamp(){
@@ -109,8 +113,10 @@ function award(r){
 }
 function updateTrack(){
  stamp()
- seek.value=idx
- $('ticks').children[1].textContent=(idx+1)+' of '+rows.length
+ const pos=recap?idx:stopIndex(idx)
+ seek.max=recap?last:stops.length-1
+ seek.value=pos
+ $('ticks').children[1].textContent=(pos+1)+' of '+(+seek.max+1)
 }
 function connection(){
  const r=rows[idx]
@@ -125,9 +131,9 @@ function motionCard(){
  let stop=rows[destination(idx)]
  if(stop.Type==='loop')stop=rows[stop.i-1]
  card.classList.toggle('london',stop.City==='London')
- card.innerHTML='<div class=kicker>'+esc(rows[idx].Trip===stop.City?'On the way':rows[idx].Trip)+'</div><h2>'+flag(stop)+' '+esc(stop.City)+'</h2><div id=inMotion></div>'
+ card.innerHTML='<div class=kicker>'+esc(!recap||rows[idx].Trip===stop.City?'On the way':rows[idx].Trip)+'</div><h2>'+flag(stop)+' '+esc(stop.City)+'</h2><div id=inMotion></div>'
  connection()
- if(stop.pics.length&&(stop.Type!=='home'||stop.i===1)){const preload=new Image();preload.src=stop.pics[0]}
+ if(stop.pics.length&&(stop.Type!=='home'||stop.i===1)){const preload=new Image();preload.src=stop.cover}
 }
 function transfer(){
  award(rows[idx])
@@ -142,7 +148,15 @@ function transfer(){
 }
 
 function navigate(i,animate=false){go(i,recap&&playing,animate,recap)}
-function step(d){if(!idx&&d<0)return;if(idx+d>last)return finish();navigate(Math.max(0,idx+d),d>0)}
+function step(d){
+ if(!recap){
+  const pos=stopIndex(idx)
+  if(d<0)return go(stops[Math.max(0,pos-1)])
+  if(progress<1)return go(stops[pos])
+  if(idx===last)return finish()
+  return go(idx+1,false,true)
+ }
+ if(!idx&&d<0)return;if(idx+d>last)return finish();navigate(Math.max(0,idx+d),d>0)}
 function go(i,auto=false,animate=false,inRecap=auto){
  if(i===0&&auto){i=1;animate=true}
  setMode('tour');idx=i;playing=auto;frozen=false;let r=rows[i]
@@ -154,11 +168,11 @@ function go(i,auto=false,animate=false,inRecap=auto){
 }
 function camera(){
  const r=rows[idx],p=r.path(progress)
- const z0=!recap&&rows[idx-1]?.Type==='loop'?73:zoomAt(Math.max(0,idx-1)),z1=zoomAt(idx)
+ const z0=zoomAt(Math.max(0,idx-1)),z1=zoomAt(idx)
  const t=smooth(progress)
  let z=Math.exp((1-t)*Math.log(z0)+t*Math.log(z1))
  if(r.Type==='loop'){
-  const q=smooth(Math.min(1,progress*4,recap?(1-progress)*4:1))
+  const q=smooth(Math.min(1,progress*4,(1-progress)*4))
   cam=[p[0]*(1-q)-16.985*q,p[1]*(1-q)+32.755*q,Math.exp(Math.log(z)*(1-q)+Math.log(73)*q)]
  }else{
   if(r.Mode==='plane'){
@@ -184,21 +198,20 @@ function when(r){
 }
 function showCard(){
  const loop=rows[idx].Type==='loop',display=loop?idx-1:idx
- if(recap&&progress<1&&!loop){motionCard();return}
+ if(progress<1&&!loop){motionCard();return}
  if(playing&&rows[idx].Type==='home'&&idx>1&&idx!==last){motionCard();return}
  card.classList.toggle('london',rows[idx].City=='London')
  let r=rows[display],next=visitEnd(r),flying=progress<1&&!loop,days=next&&r.Type=='visit'?duration(r,next):1
  let info=r.Type=='layover'?'Layover':r.Type=='home'?'Home base':r.people.length?esc(r.people.join(', ')):r.Type==='excursion'?'Day out':r.People=='Solo'?'Solo':r.Type=='visit'?esc(r.Country):esc(r.Trip)
- card.innerHTML=(!flying&&r.pics.length?'<img id=slide alt="'+esc(r.City)+'" src="'+esc(r.pics[0])+'" onclick="detail(idx)">':'')+'<div class=kicker style="margin-top:10px">'+esc(r.Type==='excursion'?'From London':r===rows[last]&&r.EndDate?'Final days in London':r.Trip)+'</div><h2>'+flag(r)+' '+esc(r.City)+'</h2><p>'+when(r)+(days>1?' – '+date(next):'')+' · '+info+'</p><div class=row><small>'+icon(modes[r.Mode])+' '+esc(r.From&&r.To?r.From+' – '+r.To:r.Mode=='start'?'Departure':r.Mode.toUpperCase())+'</small><button class=primary onclick="detail(idx)">'+(r.pics.length?'View photos':'Details')+'</button></div>'
- let trip=tripNames.indexOf(r.Trip)
- if(!recap&&!flying)card.insertAdjacentHTML('beforeend','<div class="row jump">'+(trip?'<button onclick="jumpTrip(-1)">Previous trip</button>':'<span></span>')+(trip<tripNames.length-1?'<button onclick="jumpTrip(1)">Next trip</button>':'<button onclick="finish()">Finale</button>')+'</div>')
+ card.innerHTML=(!flying&&r.pics.length?'<img id=slide style="height:auto;aspect-ratio:16/9" alt="'+esc(r.City)+'" src="'+esc(r.cover)+'" onclick="detail(idx)">':'')+'<div class=kicker style="margin-top:10px">'+esc(r.Type==='excursion'?'From London':r===rows[last]&&r.EndDate?'Final days in London':r.Trip)+'</div><h2>'+flag(r)+' '+esc(r.City)+'</h2><p>'+when(r)+(days>1?' – '+date(next):'')+' · '+info+'</p><div class=row><small>'+icon(modes[r.Mode])+' '+esc(r.From&&r.To?r.From+' – '+r.To:r.Mode=='start'?'Departure':r.Mode.toUpperCase())+'</small><button class=primary onclick="detail(idx)">'+(r.pics.length?'View photos':'Details')+'</button></div>'
  icons()
 }
 function frame(now){
  const dt=Math.min(250,Math.max(0,now-previous));previous=now
  let moving=drag
  if(mode==='tour'&&!sheet.open&&(playing||(!recap&&progress<1))){
-  clock+=dt*rate
+  clock+=dt*(recap?rate:1)
+  if(!recap)while(idx<last&&clock>=leg&&!stops.includes(idx))transfer()
   if(playing){
    while(idx<last&&clock>=leg&&!hold(idx)){
     if(progress===1||!leg){go(idx+1,true,true);break}
@@ -215,7 +228,7 @@ function frame(now){
    if(t===1){
     award(r);stamp()
     counters('running',rows.slice(0,idx+1))
-    if(r.Type!=='loop')showCard()
+    if(r.Type!=='loop')showCard();if(!recap)controls()
    }
   }
   if(progress===1&&playing&&clock-leg>=Math.min(hold(idx),7000*rate)){
@@ -227,63 +240,25 @@ function frame(now){
  requestAnimationFrame(frame)
 }
 let frozen=false
-function openSheet(title,html){pause();sheet.innerHTML='<div class=row><h2>'+title+'</h2><button aria-label="Close" onclick="sheet.close()">'+icon('x')+'</button></div>'+html;sheet.showModal();sheet.scrollTop=0;icons()}
+function openSheet(title,html,view=''){pause();sheet.className=view;sheet.innerHTML='<div class=row><h2>'+title+'</h2><button aria-label="Close" onclick="sheet.close()">'+icon('x')+'</button></div>'+html;sheet.showModal();sheet.scrollTop=0;icons()}
 let galleryRow
 function detail(i){
  const original=i
  if(rows[i].Type==="loop")i--
  galleryRow=rows[i]
  let r=rows[i],n=visitEnd(rows[i]),pics=r.pics
- if(mode!='tour'||original!=idx||progress<1&&rows[idx].Type!=='loop')go(i)
+ if(mode!='tour'||original!=idx||progress<1&&rows[idx].Type!=='loop'){
+  const stop=stops.includes(i)?i:stops.find(j=>rows[j].City===r.City)||stops[stopIndex(i)]
+  go(stop)
+ }
  let text=r.Type=='layover'?'Layover':r.Type=='home'?'Home base':r.people.length?esc(r.people.join(', ')):r.Type==='excursion'?'Day out':r.People=='Solo'?'Solo':r.Type=='visit'?esc(r.Country):esc(r.Trip)
  openSheet(flag(r)+' '+esc(r.City),'<p>'+esc(r.Country)+' · '+when(r)+(n&&r.Type=='visit'&&r.Date!=n.Date?' – '+date(n):'')+'<br>'+text+'</p>'+(r.Mode=='plane'?'<p>'+[r.From+' – '+r.To,r.Airline+' '+r.Flight,r.Aircraft,r.Departure?.slice(11)+' → '+r.Arrival?.slice(11)+' local',r.SeatType,r.ExtraLegroom=='Yes'?'Extra legroom':'',arrivalNote(r)].filter(x=>x?.trim()).map(esc).join(' · ')+'</p>':'')+'<div class=gallery>'+pics.map((src,j)=>'<img tabindex="0" alt="'+esc(r.City)+' photo '+(j+1)+'" src="'+esc(src)+'" onclick="light('+j+')" onkeydown="if(event.key===\'Enter\')light('+j+')">').join('')+'</div>'+(pics.length?'':r.Photos=='No'?'':'<small>Photos to come</small>'))
 }
 let picIndex=0
-function light(j){let pics=galleryRow.pics;picIndex=(j+pics.length)%pics.length;photo.innerHTML='<img src="'+esc(pics[picIndex])+'" alt="'+esc(rows[idx].City)+'"><button onclick="light(picIndex-1)" aria-label="Previous photo">'+icon('chevron-left')+'</button>'+(picIndex+1)+' / '+pics.length+'<button onclick="light(picIndex+1)" aria-label="Next photo">'+icon('chevron-right')+'</button><button onclick="photo.close()" aria-label="Close photo">'+icon('x')+'</button>';photo.showModal();icons()}
-function entry(r){return '<button class=entry onclick="go('+r.i+')">'+(r.pics.length?'<img alt="" src="'+esc(r.pics[0])+'">':icon(modes[r.Mode]))+'<div>'+flag(r)+' '+esc(r.City)+'<small>'+when(r)+' · '+esc(r.Type=='layover'?'Layover':r.Type=='loop'?'Madeira drive':r.Mode)+'</small></div><span>'+esc([r.From,r.To].filter(Boolean).join(' – '))+'</span></button>'}
-function trips(person=-1){
- let options=[['Companion',names],['Month',unique(rows.map(r=>r.Date.slice(0,7)))],['Transport',['plane','train','bus','car']],['Country',unique(rows.map(r=>r.Country))],['Group',['Solo','With friends']],['Airline',unique(rows.map(r=>r.Airline).filter(Boolean))]]
- openSheet('Trips','<div class=filters>'+options.map(([k,a],i)=>a.length?'<select id=f'+i+' aria-label="'+k+'" onchange="listing()"><option value="">'+k+'</option>'+a.map(x=>'<option>'+esc(x)+'</option>').join('')+'</select>':'').join('')+'</div><div id=listing></div>')
- if(person>=0)$('f0').value=names[person];listing()
-}
-let matches
-function listing(){
- let f=Array.from({length:6},(_,i)=>$('f'+i)?.value||'')
- matches=rows.filter(r=>(!f[0]||r.people.includes(f[0]))&&r.Date.startsWith(f[1])&&(!f[2]||r.Mode==f[2])&&(!f[3]||r.Country==f[3])&&(!f[4]||(r.people.length?'With friends':r.People=='Solo'?'Solo':'')==f[4])&&(!f[5]||r.Airline==f[5]))
- $('listing').innerHTML=matches.length?'<div class=row><small>'+unique(matches.map(r=>r.Trip)).length+' itineraries · '+fmt(counts(matches)[0])+' mi</small><button onclick="mapMatches()">Show on map</button></div>'+unique(matches.map(r=>r.Trip)).map(t=>'<div class=row><h3>'+esc(t)+'</h3><button onclick="go('+rows.find(r=>r.Trip==t).i+',true,true)">Play from here</button></div>'+matches.filter(r=>r.Trip==t).map(entry).join('')).join(''):'<p>No matching stops.</p>';icons()
-}
-function mapMatches(){explore();if(matches.some(r=>r.City=='Los Angeles'))cam=[-52,52,.39];filter=new Set(matches.map(r=>r.i));if(matches.length==1)cam=[...matches[0].path(.5),Math.min(2,0.46/Math.max(matches[0].path.distance,.01))]}
+function light(j){let pics=galleryRow.pics;picIndex=(j+pics.length)%pics.length;photo.innerHTML='<img src="'+esc(pics[picIndex])+'" alt="'+esc(galleryRow.City)+'"><button onclick="light(picIndex-1)" aria-label="Previous photo">'+icon('chevron-left')+'</button>'+(picIndex+1)+' / '+pics.length+'<button onclick="light(picIndex+1)" aria-label="Next photo">'+icon('chevron-right')+'</button><button onclick="photo.close()" aria-label="Close photo">'+icon('x')+'</button>';photo.showModal();icons()}
 function shared(n){return rows.filter(r=>r.people.includes(n))}
 function tripCount(n){return unique(shared(n).map(r=>r.Trip)).length}
 names.sort((a,b)=>tripCount(b)-tripCount(a)||a.localeCompare(b))
-function friends(){
- const groups=allTrips.filter(t=>rows.some(r=>r.Trip===t&&r.people.length))
- const cards=names.map((n,i)=>{
- const trips=tripCount(n),cities=unique(shared(n).filter(r=>r.Type=='visit').map(r=>r.City))
- return '<button class="friend" onclick="profile('+i+')"><b style="--hue:'+((204+i*39)%360)+'">'+esc(n[0])+'</b><span>'+esc(n)+'<small>'+trips+(trips===1?' trip':' trips')+' · '+cities.length+(cities.length===1?' city':' cities')+'</small></span>'+icon('chevron-right')+'</button>'
- }).join('')
- openSheet('Friends','<p>'+names.length+' friends across '+groups.length+' group trips</p><div class="friends">'+cards+'</div>')
-}
-function sharedTripCard(trip,legs){
- const stops=legs.filter(r=>r.Type==='visit')
- const first=stops[0]||legs[0],cities=unique(stops.map(r=>r.City))
- const title=trip==='Barcelona & Andorra'&&cities.length===1?(first.Code==='AD'?'Andorra':'Barcelona'):trip
- const start=date(legs[0]),end=date(legs.at(-1))
- const dates=start===end?start:start+' – '+end
- const flags=unique(stops.map(flag)).join(' ')
- const links=unique(stops.map(r=>r.City)).map(city=>{
-  const r=stops.find(stop=>stop.City===city)
-  return '<button onclick="go('+r.i+')">'+esc(city)+'</button>'
- }).join('<span aria-hidden="true"> · </span>')
- return '<article class="sharedTrip"><button class="openTrip" onclick="go('+first.i+')"><span>'+flags+' '+esc(title)+'</span><small>'+dates+'</small>'+icon('chevron-right')+'</button>'+
- (cities.length>1||cities[0]!==title?'<div class="tripCities">'+links+'</div>':'')+'</article>'
-}
-function profile(i){
- const n=names[i],legs=shared(n),trips=unique(legs.map(r=>r.Trip))
- const cities=unique(legs.filter(r=>r.Type==='visit').map(r=>r.City))
- const cards=trips.map(t=>sharedTripCard(t,legs.filter(r=>r.Trip===t))).join('')
- openSheet(esc(n),'<p>'+trips.length+' shared '+(trips.length===1?'trip':'trips')+' · '+cities.length+' '+(cities.length===1?'city':'cities')+'</p><section><button class=primary onclick="matches=shared(names['+i+']);mapMatches()">Shared routes</button><button onclick="friends()">All friends</button></section><div class="sharedTrips">'+cards+'</div>')
-}
 function arrivalNote(r){
  const n=+r.ArrivalDelayMin
  return !Number.isFinite(n)||r.ArrivalDelayMin===''?'':n===0?'On schedule':Math.abs(n)+' min '+(n>0?'late':'early')
@@ -325,10 +300,6 @@ function finish(k=0){
  explore();cam=[3,47,.86];openSheet('Abroad Wrapped 2026','<div class=big><strong>'+frames[k][0]+'</strong></div><p>'+frames[k][1]+'</p><section><button class=primary onclick="'+(k==frames.length-1?'start()':'finish('+(k+1)+')')+'">'+(k==frames.length-1?'Replay':'Next')+'</button><button onclick="explore()">Explore map</button></section>')
  clearTimeout(window.advance);if(k<frames.length-1)window.advance=setTimeout(()=>{if(sheet.open&&sheet.querySelector('.big'))finish(k+1)},3300/rate)
 }
-function jumpTrip(offset){
- let pos=tripNames.indexOf(rows[idx].Trip)+offset
- if(pos>=0&&pos<tripNames.length)go(rows.findIndex(r=>r.Trip==tripNames[pos]))
-}
 function hidePlayer(){
  $('player').hidden=true
  $('music').setAttribute('aria-expanded','false')
@@ -346,9 +317,9 @@ function sound(){
  p.hidden=false;$('music').setAttribute('aria-expanded','true')
 }
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#player,#music'))hidePlayer()})
-seek.max=last;seek.oninput=()=>navigate(+seek.value)
+seek.max=last;seek.oninput=()=>navigate(recap?+seek.value:stops[+seek.value])
 $('ticks').innerHTML=[date(rows[0]),('1 of '+rows.length),date({Date:rows[last].EndDate||rows[last].Date})].map(x=>'<span>'+x+'</span>').join('')
-$('credit').textContent=journal.demo?'Demo itinerary  ·  Sample photos & estimated miles':'Through '+date({Date:rows[last].EndDate||rows[last].Date})+'  ·  Estimated miles  ·  Sample photos'
+$('credit').textContent=journal.demo?'Demo itinerary  ·  Sample photos & estimated miles':'Through '+date({Date:rows[last].EndDate||rows[last].Date})+'  ·  Estimated miles'+(rows.some(r=>r.pics.some(p=>p.startsWith('sample/')))?'  ·  Includes sample photos':'')
 document.onkeydown=e=>{
  if(photo.open){if(e.key.startsWith('Arrow'))light(picIndex+(e.key=='ArrowLeft'?-1:1));return}
  if(sheet.open||['INPUT','SELECT','AUDIO'].includes(e.target.tagName))return
@@ -359,3 +330,100 @@ document.onkeydown=e=>{
 }
 for(let d of [sheet,photo])d.onclick=e=>{if(e.target==d&&e.clientX<d.getBoundingClientRect().left||e.target==d&&e.clientX>d.getBoundingClientRect().right)d.close()}
 counters('overview',rows);icons();document.fonts.ready.then(()=>dirty=true);requestAnimationFrame(frame)
+
+// One copy of each city gallery, grouped by the itinerary that introduced it.
+const groups=unique(rows.filter(r=>r.Folder&&r.Photos!=='No').map(r=>r.Folder)).map(key=>rows.find(r=>r.Folder===key&&r.Photos!=='No'))
+const albumsByTrip=unique(groups.map(r=>r.Trip)).map(name=>({name,cities:groups.filter(r=>r.Trip===name)}))
+const tripColor=t=>t==='London'?'#ffcf79':'hsl('+((tripNames.indexOf(t)*137+193)%360)+' 85% 73%)'
+function albumPicture(i,j){galleryRow=rows[i];light(j)}
+function albums(){
+ const chips=albumsByTrip.map(({name},i)=>'<button aria-pressed="true" style="--ink:'+tripColor(name)+'" onclick="toggleAlbum('+i+')">'+esc(name)+'</button>').join('')
+ const content=albumsByTrip.map(({name,cities},i)=>{
+  const count=cities.reduce((n,r)=>n+r.pics.length,0)
+  const citiesHTML=cities.map(r=>{
+   const pics=r.pics.map((p,j)=>'<button class="snap" onclick="albumPicture('+r.i+','+j+')"><img loading="lazy" alt="'+esc(r.City)+' photo '+(j+1)+'" src="'+esc(p)+'"></button>').join('')
+   return '<div class="albumCity"><div>'+flag(r)+' '+esc(r.City)+(r.pics[0]?.startsWith('sample/')?' · Sample photos':'')+'</div>'+(pics?'<div class="gallery">'+pics+'</div>':'<small>No photos yet</small>')+'</div>'
+  }).join('')
+  return '<article id="album'+i+'" class="album" style="--ink:'+tripColor(name)+'"><button class="albumTitle" onclick="toggleAlbum('+i+')" aria-label="Hide '+esc(name)+'"><strong>'+esc(name)+'</strong><small>'+count+' photos</small>'+icon('minus')+'</button>'+citiesHTML+'</article>'
+ }).join('')
+ openSheet('Photos','<div class="albumBar"><span id="visibleCount"></span><button onclick="setAlbums(true)">Show all</button><button onclick="setAlbums(false)">Hide all</button></div><div id="chips">'+chips+'</div>'+content,'wide')
+ countVisible()
+}
+function countVisible(){
+ const visible=albumsByTrip.filter((g,i)=>!$('album'+i).hidden)
+ $('visibleCount').textContent=visible.reduce((n,g)=>n+g.cities.reduce((s,r)=>s+r.pics.length,0),0)+' photos · '+visible.length+' albums'
+}
+function toggleAlbum(i,show=$('album'+i).hidden){
+ $('chips').children[i].setAttribute('aria-pressed',String(show))
+ $('album'+i).hidden=!show
+ countVisible()
+}
+function setAlbums(show){albumsByTrip.forEach((g,i)=>toggleAlbum(i,show))}
+const isoDay=d=>d.toISOString().slice(0,10)
+const arrival=r=>r.Arrival?.slice(0,10)||r.Date
+function dayPlan(key){
+ const prior=rows.filter(r=>arrival(r)<key).at(-1)
+ const legs=rows.filter(r=>r.Date===key||arrival(r)===key)
+ const places=legs.filter(r=>r.Type==='visit'||r.Type==='excursion'||r.Type==='start')
+ const transfer=legs.filter(r=>r.Type==='layover'&&arrival(r)===key)
+ const lastPlace=legs.filter(r=>arrival(r)===key&&r.Type!=='loop').at(-1)||prior
+ const city=places.at(-1)||(legs.some(r=>r.Type==='home'&&r.Date<key)?lastPlace:prior)||lastPlace
+ const title=city.City==='Andorra la Vella'?'Andorra':city.City
+ const trip=city.Type==='home'?'London':city.Trip
+ const route=[prior?.City,...legs.filter(r=>arrival(r)===key&&r.Type!=='loop'&&!r.City.includes('Airport')&&r.Type!=='layover').map(r=>r.City)].filter(Boolean).filter((x,i,a)=>x!==a[i-1])
+ const overnight=legs.find(r=>r.Date===key&&arrival(r)>key)
+ if(!route.length)route.push(title)
+ const label=route.join(' → ')+(overnight?' · Overnight to '+overnight.City:'')+(transfer.length?' · Via '+transfer.map(r=>r.City).join(', '):'')
+ return {title,trip,label,city}
+}
+function calendarPage(){
+ const months=[8,9,10,11].map((m,index)=>{
+  const first=new Date(Date.UTC(2026,m,1)),offset=(first.getUTCDay()+6)%7
+  const size=new Date(Date.UTC(2026,m+1,0)).getUTCDate()
+  let cells=['M','T','W','T','F','S','S'].map(x=>'<small>'+x+'</small>').join('')+'<span></span>'.repeat(offset)
+  for(let n=1;n<=size;n++){
+   const key=isoDay(new Date(Date.UTC(2026,m,n)))
+   if(key<rows[0].Date||key>(rows[last].EndDate||rows[last].Date)){cells+='<span class="off">'+n+'</span>';continue}
+   const d=dayPlan(key)
+   cells+='<button class="day" style="--ink:'+tripColor(d.trip)+'" title="'+esc(d.label)+'" data-day="'+key+'" onclick="selectDay(this)"><strong>'+n+'</strong><span>'+esc(d.title)+'</span></button>'
+  }
+  return '<section class="month"><h3>'+['September','October','November','December'][index]+'</h3><div class="days">'+cells+'</div></section>'
+ }).join('')
+ openSheet('Calendar','<div id="dayInfo" aria-live="polite">Fall 2026 · Select a day to see the route</div><div class="months">'+months+'</div>','wide')
+}
+function selectDay(button){
+ const key=button.dataset.day,d=dayPlan(key)
+ sheet.querySelector('.chosen')?.classList.remove('chosen');button.classList.add('chosen')
+ $('dayInfo').innerHTML='<strong style="color:'+tripColor(d.trip)+'">'+date({Date:key})+' · '+esc(d.trip)+'</strong><div>'+esc(d.label)+'</div>'
+}
+
+// Each optional album can replace its legacy entry without changing site or itinerary files.
+function applyAlbum(key,album){
+ const prefix='photos/'+key+'/'
+ if(!Array.isArray(album?.photos)||!album.photos.length||album.photos.length>10||
+ !album.photos.every((p,i)=>[prefix+String(i+1).padStart(2,'0')+'.webp',prefix+String(i+1).padStart(2,'0')+'.jpg'].includes(p))||
+ ![prefix+'cover.webp',prefix+'cover.jpg'].includes(album.cover?.src))return
+ for(const r of rows)if(r.Folder===key&&r.Photos!=='No'){
+  r.pics=album.photos;r.cover=album.cover.src
+ }
+}
+async function loadAlbums(){
+ const pending=groups.slice()
+ async function worker(){
+  while(pending.length){
+   const {Folder:key}=pending.shift()
+   try{
+    const response=await fetch('photos/'+key+'/album.json',{cache:'no-cache'})
+    if(response.ok)applyAlbum(key,await response.json())
+   }catch{} // Missing city files use the original gallery.
+  }
+ }
+ await Promise.all(Array.from({length:5},worker))
+ if(mode==='tour'&&(progress===1||rows[idx].Type==='loop'))showCard()
+ if(sheet.open&&$('chips')){
+  const scroll=sheet.scrollTop,hidden=albumsByTrip.map((g,i)=>$('album'+i).hidden)
+  albums();hidden.forEach((h,i)=>{if(h)toggleAlbum(i,false)});sheet.scrollTop=scroll
+ }
+ if(!rows.some(r=>r.pics.some(p=>p.startsWith('sample/'))))$('credit').textContent=$('credit').textContent.replace('  ·  Includes sample photos','')
+}
+if(location.protocol!=='file:')loadAlbums()
