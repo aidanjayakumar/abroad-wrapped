@@ -93,10 +93,16 @@ function routeProgress(i,t){
  const leave=(recap?hold(i):stops.includes(i))?0:rows[i].Mode==='plane'?.4:.85
  return smooth(t)+t*(1-t)*((1-t)*enter-t*leave)
 }
+function liveDistance(){
+ const r=rows[idx],miles=fmt(r.sum-r.mi*(1-progress))
+ if(recap)$('liveMiles').textContent=miles+' mi'
+ return miles
+}
 function stamp(){
  const r=rows[idx]
  const value=idx===last&&r.EndDate&&progress===1?date({Date:r.EndDate}):r.Type==='loop'?when(r):date(r)
  $('stamp').textContent=value
+ liveDistance()
 }
 function award(r){
  if(!r.mi)return
@@ -161,6 +167,7 @@ function go(i,auto=false,animate=false,inRecap=auto){
  if(i===0&&auto){i=1;animate=true}
  setMode('tour');idx=i;playing=auto;frozen=false;let r=rows[i]
  recap=inRecap
+ $('journeyPanel').classList.toggle('automatic',recap)
  leg=animate?travelTime(i):0
  clock=0;progress=leg?0:1;updateTrack()
  counters('running',rows.slice(0,i+(leg?0:1)))
@@ -224,7 +231,7 @@ function frame(now){
    if(!manualCam)camera()
    dirty=true;moving=true
    const r=rows[idx]
-   $('running').querySelector('b').textContent=fmt(r.sum-r.mi*(1-progress))
+   $('running').querySelector('b').textContent=liveDistance()
    if(t===1){
     award(r);stamp()
     counters('running',rows.slice(0,idx+1))
@@ -282,21 +289,31 @@ function flightPanel(flights){
  canceled.map(r=>'<p>'+date(r)+' · '+esc(r.Flight+' '+r.From+' – '+r.To)+' canceled. Excluded from flight totals.</p>').join('')+
  planned.map(r=>'<p>Scheduled · '+date(r)+' · '+esc(r.From+' – '+r.To)+' · excluded from totals</p>').join('')
 }
+function companionRecord(){
+ const visits=rows.filter(r=>r.Type==='visit')
+ const ranking=names.map(name=>({name,trips:unique(visits.filter(r=>r.people.includes(name)).map(r=>r.Trip)).length}))
+ const best=Math.max(0,...ranking.map(r=>r.trips))
+ return {best,leaders:ranking.filter(r=>r.trips===best).map(r=>r.name)}
+}
 function stats(){
- let flights=rows.filter(r=>r.Mode=='plane').sort((a,b)=>b.mi-a.mi),costs=rows.filter(r=>r.CostUSD!==''),labels=['Miles','Countries','Cities','Flights','Trips','Days abroad']
- let metrics=counts().map((n,i)=>[fmt(n),labels[i]])
- for(let m of ['plane','train','bus','car'])metrics.push([fmt(counts(rows.filter(r=>r.Mode==m))[0]),'Miles by '+m])
- metrics.push([unique(flights.flatMap(r=>[r.From,r.To]).filter(Boolean)).length,'Airports'],[unique(flights.map(r=>r.Airline).filter(Boolean)).length||'—','Airlines'],[costs.length?'$'+fmt(d3.sum(costs,r=>+r.CostUSD)):'—','Recorded spend'])
- let carriers=flights.map(r=>r.Airline).filter(Boolean),fav=unique(carriers).sort((a,b)=>carriers.filter(x=>x==b).length-carriers.filter(x=>x==a).length)[0]
- let group=allTrips.filter(t=>rows.some(r=>r.Trip==t&&r.people.length)).length
- metrics.push([allTrips.filter(t=>rows.some(r=>r.Trip==t&&r.People=='Solo')&&!rows.some(r=>r.Trip==t&&r.people.length)).length,'Confirmed solo trips'],[group,'Group trips'],[esc(fav||'—'),'Top airline'])
- let spent=unique(costs.map(r=>r.Trip)).map(t=>'<div class=row><span>'+esc(t)+'</span><b>$'+fmt(d3.sum(costs.filter(r=>r.Trip==t),r=>+r.CostUSD))+'</b></div>').join('')
- openSheet('Semester stats',flightPanel(flights)+'<h3>Travel totals</h3><div class=metrics>'+metrics.map(([n,t])=>'<div>'+n+'<small>'+t+'</small></div>').join('')+'</div><p style="margin-top:16px">Completed journeys only. Flight miles use airport distances. Ground routes and miles are approximate. London counts once. Connections and US endpoints are excluded.</p>'+(flights.length?'<h3>Longest flight</h3><p>'+esc(flights[0].From+' – '+flights[0].To)+' · '+fmt(flights[0].mi)+' mi</p><h3>Shortest flight</h3><p>'+esc(flights.at(-1).From+' – '+flights.at(-1).To)+' · '+fmt(flights.at(-1).mi)+' mi</p>':'')+(spent?'<h3>Spending by itinerary</h3>'+spent:'')+'<button onclick="finish()">Semester finale</button><a href="credits.txt" target="_blank">Credits</a>')
+ const flights=rows.filter(r=>r.Mode==='plane').sort((a,b)=>b.mi-a.mi)
+ const [miles,countries,cities,air,trips,days]=counts()
+ const {best,leaders}=companionRecord()
+ const headline='<div class="totalsPanel"><div class="totalsLabel">'+icon('route')+' Travel totals</div><div class="mileHero">'+fmt(miles)+' <span>miles</span></div>'+
+ '<div class="keyTotals">'+[[trips,'Trips','#7ee6c6'],[countries,'Countries','#ffda88'],[cities,'Cities','#ccaaff'],[days,'Days abroad','#90d6ff']].map(([n,t,c])=>'<div><b style="color:'+c+'">'+n+'</b><small>'+t+'</small></div>').join('')+'</div></div>'
+ const transport='<div class="modeBreakdown">'+['plane','train','bus','car'].map(m=>'<div style="--ink:'+colors[m]+'">'+icon(modes[m])+'<span>'+m+'</span><b>'+fmt(d3.sum(rows.filter(r=>r.Mode===m),r=>r.mi))+' mi</b></div>').join('')+'</div>'
+ const companion=best?'<div class="companion">'+icon('users')+'<div><small>Most frequent travel companion'+(leaders.length>1?'s':'')+'</small><b>'+esc(leaders.join(' & '))+'</b></div><span>'+best+' shared trip'+(best===1?'':'s')+'</span></div>':''
+ const carriers=flights.map(r=>r.Airline).filter(Boolean)
+ const airlineList=unique(carriers).sort((a,b)=>carriers.filter(x=>x===b).length-carriers.filter(x=>x===a).length)
+ const ports=unique(flights.flatMap(r=>[r.From,r.To]).filter(Boolean)).length
+ const airInfo='<h3>Flight stats</h3><div class="airSummary">'+[[air,'Flights'],[ports,'Airports'],[airlineList.length,'Airlines'],[airlineList[0]||'—','Top airline']].map(([n,t])=>'<div><b>'+esc(n)+'</b><small>'+t+'</small></div>').join('')+'</div>'
+ const extremes=flights.length?[[flights[0],'Longest'],[flights.at(-1),'Shortest']].map(([r,t])=>'<h3>'+t+' flight</h3><p>'+esc(r.From+' – '+r.To)+' · '+fmt(r.mi)+' mi</p>').join(''):''
+ openSheet('Semester stats',headline+transport+companion+airInfo+flightPanel(flights)+extremes+'<p>Ground miles are estimates. Connections and US endpoints are excluded from city and country counts.</p><button onclick="finish()">Semester finale</button><a href="credits.txt" target="_blank">Credits</a>','statsView')
 }
 function finish(k=0){
- let c=counts(),top=[...names].sort((a,b)=>unique(shared(b).map(r=>r.Trip)).length-unique(shared(a).map(r=>r.Trip)).length)[0]
+ let c=counts(),{best,leaders}=companionRecord(),top=leaders.join(' & ')
  if(allTrips.some(n=>!rows.some(r=>r.Trip==n&&r.People)))top=null
- let frames=[[fmt(total)+' miles',(total/24901).toFixed(2)+' times around the Earth'],[c[1]+' countries',c[2]+' cities across '+c[4]+' trips'],...(top?[[esc(top),'Most frequent travel companion · '+unique(shared(top).map(r=>r.Trip)).length+' trips']]:[]),[c[5]+' days','One semester abroad · '+date(rows[0])+' – '+date({Date:rows[last].EndDate||rows[last].Date})]]
+ let frames=[[fmt(total)+' miles',(total/24901).toFixed(2)+' times around the Earth'],[c[1]+' countries',c[2]+' cities across '+c[4]+' trips'],...(top?[[esc(top),'Most frequent travel companion · '+best+' trips']]:[]),[c[5]+' days','One semester abroad · '+date(rows[0])+' – '+date({Date:rows[last].EndDate||rows[last].Date})]]
  explore();cam=[3,47,.86];openSheet('Abroad Wrapped 2026','<div class=big><strong>'+frames[k][0]+'</strong></div><p>'+frames[k][1]+'</p><section><button class=primary onclick="'+(k==frames.length-1?'start()':'finish('+(k+1)+')')+'">'+(k==frames.length-1?'Replay':'Next')+'</button><button onclick="explore()">Explore map</button></section>')
  clearTimeout(window.advance);if(k<frames.length-1)window.advance=setTimeout(()=>{if(sheet.open&&sheet.querySelector('.big'))finish(k+1)},3300/rate)
 }
@@ -394,7 +411,7 @@ function calendarPage(){
    const key=isoDay(new Date(Date.UTC(2026,m,n)))
    if(key<calendarStart||key>(rows[last].EndDate||rows[last].Date)){cells+='<span class="off">'+n+'</span>';continue}
    const d=dayPlan(key)
-   cells+='<button class="day '+(d.trip==='London'?'homeDay':'awayDay')+'" style="--ink:'+tripColor(d.trip)+'" title="'+esc(d.label)+'" data-day="'+key+'" onclick="selectDay(this)"><strong>'+n+'<i role="img" aria-label="'+esc(d.city.Country)+'">'+flag(d.city)+'</i></strong><span>'+esc(d.title)+'</span></button>'
+   cells+='<button class="day '+(d.trip==='London'?'homeDay':'awayDay')+'" style="--ink:'+tripColor(d.trip)+'" title="'+esc(d.label)+'" data-day="'+key+'" onclick="selectDay(this)"><b class="dayNumber">'+n+'<i role="img" aria-label="'+esc(d.city.Country)+'">'+flag(d.city)+'</i></b><span>'+esc(d.title)+'</span></button>'
   }
   return '<section class="month"><h3>'+['September','October','November','December'][index]+'</h3><div class="days">'+cells+'</div></section>'
  }).join('')

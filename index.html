@@ -6,10 +6,10 @@
 <aside id=player hidden><button aria-label="Close music panel" onclick="hidePlayer()"><i data-lucide=x></i></button></aside>
 <main><div class=kicker><span></span> LONDON &nbsp; / &nbsp; FALL SEMESTER</div><h1>Abroad <br>Wrapped<br><strong>2026</strong></h1>
 <p>September – December &nbsp;·&nbsp; King's College London</p>
-<section><button class=primary onclick="start()"><i data-lucide=play fill=currentColor></i> <span>Play recap<small>Autoplay</small></span></button><button class=glass onclick="go(0)"><i data-lucide=route></i> <span>Timeline<small>Manual</small></span></button></section></main>
+<section><button class=primary onclick="start()"><i data-lucide=play fill=currentColor></i> <span>Play recap<small>Autoplay</small></span></button><span class="choiceOr">or</span><button class=primary onclick="go(0)"><i data-lucide=route></i> <span>Timeline<small>Manual</small></span></button></section></main>
 <div id=overview></div><div id=credit></div>
 <div id=tools hidden><button onclick="zoom(1.35)" aria-label="Zoom in"><i data-lucide=plus></i></button><button onclick="zoom(.74)" aria-label="Zoom out"><i data-lucide=minus></i></button><button onclick="explore()" aria-label="Center Europe"><i data-lucide=locate-fixed></i></button></div>
-<div id=recapHUD><div id=calendar><i data-lucide=calendar-days></i><span id=stamp></span></div><div id=awards></div></div><div id=card hidden></div><footer hidden><div id=running></div><div class=controls><b id=modeLabel></b>
+<div id=journeyPanel><div id=recapHUD><div id=calendar><i data-lucide=calendar-days></i><span id=stamp></span><span id=distanceTotal><i data-lucide=route></i><span id=liveMiles></span></span></div><div id=awards></div></div><div id=card hidden></div></div><footer hidden><div id=running></div><div class=controls><b id=modeLabel></b>
 <button id=prevStop aria-label="Previous stop" onclick="step(-1)"><i data-lucide=skip-back></i></button><button id=play onclick="togglePlay()"></button><button id=nextStop aria-label="Next stop" onclick="step(1)"><i data-lucide=skip-forward></i></button>
 <div id=track><input aria-label="Semester timeline" id=seek type=range min=0 step=1><div id=ticks></div></div>
 <button onclick="speed()" id=speed>1×</button><button aria-label="Photos" onclick="albums()"><i data-lucide=images></i></button></div></footer>
