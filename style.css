@@ -184,3 +184,52 @@ main section button.primary svg{width:19px;height:19px}
  .tour .automatic #card{padding:11px}
  .tour .automatic #calendar svg{display:none}
 }
+
+/* Portrait phones. Keep the map between the navigation and the story. */
+@media (max-width:600px) and (orientation:portrait){
+ body{--safe:max(8px,env(safe-area-inset-bottom));--totals:clamp(80px,13dvh,104px)}
+ header{top:max(6px,env(safe-area-inset-top));left:2vw;right:2vw;height:48px;padding:4px;gap:3px;background:#091527f7;border:1px solid #91c8ff38;border-radius:19px;box-shadow:0 4px 18px #0004;text-shadow:none}
+ header nav{flex:1;justify-content:space-evenly;min-width:0;gap:0}
+ header nav button,body:not(.intro) header nav button{font-size:clamp(11px,3.25vw,15px);padding:0 2px;height:40px;color:#edf5ff}
+ header .brand,header .homebtn,header #music,header .logo{width:36px;min-width:36px;height:36px;justify-content:center;padding:0;border-radius:13px}
+ header .homebtn{font-size:0;gap:0}
+ header .homebtn svg{display:block;width:19px;height:19px}
+ #player{top:calc(max(6px,env(safe-area-inset-top)) + 54px)}
+ #credit,main .kicker,main h1 br{display:none}
+ body.intro main{left:3vw;right:3vw;top:auto;bottom:calc(var(--safe) + var(--totals) + 13px);width:auto;transform:none;text-align:center}
+ main h1{margin:0;font-size:min(8.4vw,40px);line-height:1.1;white-space:nowrap;letter-spacing:-.065em}
+ main h1 strong{margin-left:.22em;font-size:inherit}
+ main p{display:block;margin:6px 0 12px;font-size:clamp(10px,3.1vw,14px)}
+ main section{margin:0 auto;width:min(100%,430px)}
+ main section button.primary{height:clamp(46px,7.4dvh,58px);padding:4px;gap:6px}
+ .intro #shade{background:linear-gradient(to top,#030812 calc(var(--safe) + var(--totals) + 75px),transparent calc(var(--safe) + var(--totals) + 176px))}
+ #overview,body.tour footer{left:3vw;right:3vw;bottom:var(--safe);border-radius:18px}
+ #overview{height:var(--totals);padding:5px 0;row-gap:4px}
+ #overview>div{font-size:clamp(16px,2.55dvh,21px);line-height:1.1}
+ #overview small,#running small{display:flex;font-size:clamp(10px,2.7vw,12px);margin-top:2px}
+ body.tour footer{height:94px;padding:6px}
+ #running>div:nth-child(n+3):nth-child(-n+5){display:none}
+ #running{padding-bottom:5px}
+ #running>div{font-size:16px;line-height:1.1}
+ footer .controls{padding-top:4px;height:44px}
+ #tools{top:calc(max(6px,env(safe-area-inset-top)) + 60px)}
+ #tools button{padding:7px}
+ body.tour #journeyPanel,body.tour #journeyPanel.automatic{position:fixed;inset:auto 3vw calc(var(--safe) + 100px);width:auto;display:flex;flex-direction:column;gap:6px;pointer-events:none;max-height:min(53dvh,calc(100dvh - var(--safe) - 255px - env(safe-area-inset-top)))}
+ .tour #journeyPanel #recapHUD{position:relative;inset:auto;transform:none;flex:none;align-items:stretch}
+ .tour #journeyPanel #calendar{border-radius:14px;padding:6px 12px;font-size:17px;gap:7px}
+ .tour #journeyPanel #calendar svg{width:16px;height:16px}
+ .tour #journeyPanel #awards{position:absolute;inset:auto auto calc(100% + 5px) 0}
+ .tour #journeyPanel #card{position:relative;inset:auto;width:100%;padding:9px;min-height:0;max-height:none;pointer-events:auto;overflow:auto}
+ .tour #journeyPanel #card img#slide{display:block;width:min(100%,46dvh);float:none;margin:0 auto 7px;border-radius:12px}
+ .tour #journeyPanel #card:has(#slide) .kicker{display:none}
+ .tour #journeyPanel #card h2{font-size:21px;margin:2px 3px;line-height:1.15}
+ .tour #journeyPanel #card p{font-size:12px;margin:4px 3px;line-height:1.35}
+ .tour #journeyPanel #card .row{margin:4px 2px 0}
+ .tour #journeyPanel #card .primary{padding:8px 12px}
+}
+@media(max-width:600px) and (orientation:portrait) and (max-height:640px){
+ .tour #journeyPanel #card img#slide{width:min(100%,max(175px,calc(84dvh - 245px)))}
+ .tour #journeyPanel #card h2{font-size:19px}
+ .tour #journeyPanel #card p{font-size:11.5px}
+ .tour #journeyPanel #card .primary{padding:6px 10px}
+}
