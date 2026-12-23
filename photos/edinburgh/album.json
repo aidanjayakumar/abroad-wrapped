@@ -1,0 +1,14 @@
+{
+  "photos": [
+    "photos/edinburgh/01.webp",
+    "photos/edinburgh/02.webp",
+    "photos/edinburgh/03.webp",
+    "photos/edinburgh/04.webp",
+    "photos/edinburgh/05.webp",
+    "photos/edinburgh/06.webp",
+    "photos/edinburgh/07.webp"
+  ],
+  "cover": {
+    "src": "photos/edinburgh/cover.webp"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "photos": [
+    "photos/munich/01.webp",
+    "photos/munich/02.webp",
+    "photos/munich/03.webp",
+    "photos/munich/04.webp",
+    "photos/munich/05.webp",
+    "photos/munich/06.webp",
+    "photos/munich/07.webp"
+  ],
+  "cover": {
+    "src": "photos/munich/cover.webp"
+  }
+}
