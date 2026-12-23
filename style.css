@@ -110,3 +110,17 @@ main section small{font-size:11px}
  .albumCity .gallery{columns:2}.albumTitle{font-size:18px}.albumBar{gap:1px;font-size:12px}.albumBar button{font-size:12px}
  nav button,body:not(.intro) nav button{padding:9px 1.1vw;font-size:12px}
 }
+
+#sheet .albumHint{margin:6px 0 2px;color:#bed1e7;line-height:1.5}
+#chips button[aria-pressed=false]{color:#c5d6e9;border-color:#31445c;text-decoration:none}
+#chips button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#061327;font-weight:680}
+#chips button:hover,#chips button:focus-visible{border-color:var(--ink)}
+#visibleCount{font-size:13px;color:#a5bdd6}
+.album[hidden]{display:none}
+.days .day strong{display:flex;align-items:center;justify-content:space-between;gap:1px;flex-wrap:wrap}
+.days .day i{font:normal 15px/1.12 "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.days .homeDay{background:#15314b;box-shadow:none;color:#87ceff}
+.days .homeDay i{opacity:.78}
+.days .awayDay{background:color-mix(in srgb,var(--ink) 21%,#071427);box-shadow:inset 0 0 0 1.5px var(--ink);font-weight:640}
+.days .day.chosen,.days .day:hover{outline:2px solid #e7f4ff;outline-offset:-1px}
+@media(max-width:510px){.days .day strong{font-size:12px}.days .day i{font-size:13px}.days .day{padding:6px 3px}.days .day span{font-size:10px}}

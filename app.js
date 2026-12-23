@@ -333,34 +333,43 @@ counters('overview',rows);icons();document.fonts.ready.then(()=>dirty=true);requ
 
 // One copy of each city gallery, grouped by the itinerary that introduced it.
 const groups=unique(rows.filter(r=>r.Folder&&r.Photos!=='No').map(r=>r.Folder)).map(key=>rows.find(r=>r.Folder===key&&r.Photos!=='No'))
-const albumsByTrip=unique(groups.map(r=>r.Trip)).map(name=>({name,cities:groups.filter(r=>r.Trip===name)}))
-const tripColor=t=>t==='London'?'#ffcf79':'hsl('+((tripNames.indexOf(t)*137+193)%360)+' 85% 73%)'
+const tripGalleries=groups.filter(r=>!['london','los-angeles'].includes(r.Folder))
+const albumsByTrip=unique(tripGalleries.map(r=>r.Trip)).map(name=>({name,cities:tripGalleries.filter(r=>r.Trip===name)}))
+const tripColor=t=>t==='London'?'#87ceff':'hsl('+((tripNames.indexOf(t)*137+193)%360)+' 85% 73%)'
 function albumPicture(i,j){galleryRow=rows[i];light(j)}
-function albums(){
- const chips=albumsByTrip.map(({name},i)=>'<button aria-pressed="true" style="--ink:'+tripColor(name)+'" onclick="toggleAlbum('+i+')">'+esc(name)+'</button>').join('')
+function albums(selected=-1){
+ const chips=albumsByTrip.map(({name},i)=>'<button aria-pressed="false" style="--ink:'+tripColor(name)+'" onclick="filterTrip('+i+')">'+esc(name)+'</button>').join('')
  const content=albumsByTrip.map(({name,cities},i)=>{
   const count=cities.reduce((n,r)=>n+r.pics.length,0)
   const citiesHTML=cities.map(r=>{
    const pics=r.pics.map((p,j)=>'<button class="snap" onclick="albumPicture('+r.i+','+j+')"><img loading="lazy" alt="'+esc(r.City)+' photo '+(j+1)+'" src="'+esc(p)+'"></button>').join('')
    return '<div class="albumCity"><div>'+flag(r)+' '+esc(r.City)+(r.pics[0]?.startsWith('sample/')?' · Sample photos':'')+'</div>'+(pics?'<div class="gallery">'+pics+'</div>':'<small>No photos yet</small>')+'</div>'
   }).join('')
-  return '<article id="album'+i+'" class="album" style="--ink:'+tripColor(name)+'"><button class="albumTitle" onclick="toggleAlbum('+i+')" aria-label="Hide '+esc(name)+'"><strong>'+esc(name)+'</strong><small>'+count+' photos</small>'+icon('minus')+'</button>'+citiesHTML+'</article>'
+  return '<article id="album'+i+'" class="album" style="--ink:'+tripColor(name)+'"><div class="albumTitle"><strong>'+esc(name)+'</strong><small>'+count+' photos</small></div>'+citiesHTML+'</article>'
  }).join('')
- openSheet('Photos','<div class="albumBar"><span id="visibleCount"></span><button onclick="setAlbums(true)">Show all</button><button onclick="setAlbums(false)">Hide all</button></div><div id="chips">'+chips+'</div>'+content,'wide')
- countVisible()
+ openSheet('Photos','<p class="albumHint">Select a trip to see just its photos. Choose <strong>All trips</strong> to see every album.</p><div id="chips"><button style="--ink:#89cdff" onclick="filterTrip(-1)" aria-pressed="true">All trips</button>'+chips+'</div><div id="visibleCount"></div>'+content,'wide')
+ filterTrip(selected)
 }
-function countVisible(){
- const visible=albumsByTrip.filter((g,i)=>!$('album'+i).hidden)
- $('visibleCount').textContent=visible.reduce((n,g)=>n+g.cities.reduce((s,r)=>s+r.pics.length,0),0)+' photos · '+visible.length+' albums'
+function filterTrip(selected){
+ const chips=$('chips')
+ chips.dataset.active=String(selected)
+ chips.children[0].setAttribute('aria-pressed',String(selected===-1))
+ let count=0
+ albumsByTrip.forEach(({cities},i)=>{
+  const show=selected===-1||selected===i
+  $('album'+i).hidden=!show
+  chips.children[i+1].setAttribute('aria-pressed',String(i===selected))
+  if(show)count+=cities.reduce((n,r)=>n+r.pics.length,0)
+ })
+ $('visibleCount').textContent=count+' photo'+(count===1?'':'s')+' · '+(selected===-1?albumsByTrip.length+' albums':albumsByTrip[selected].name)
 }
-function toggleAlbum(i,show=$('album'+i).hidden){
- $('chips').children[i].setAttribute('aria-pressed',String(show))
- $('album'+i).hidden=!show
- countVisible()
-}
-function setAlbums(show){albumsByTrip.forEach((g,i)=>toggleAlbum(i,show))}
 const isoDay=d=>d.toISOString().slice(0,10)
 const arrival=r=>r.Arrival?.slice(0,10)||r.Date
+const calendarStart=arrival(rows[1])
+function calendarName(r){
+ if(r.Code==='MA')return 'Morocco'
+ return ({Funchal:'Madeira',Valletta:'Malta','Andorra la Vella':'Andorra'})[r.City]||r.City
+}
 function dayPlan(key){
  const prior=rows.filter(r=>arrival(r)<key).at(-1)
  const legs=rows.filter(r=>r.Date===key||arrival(r)===key)
@@ -368,9 +377,9 @@ function dayPlan(key){
  const transfer=legs.filter(r=>r.Type==='layover'&&arrival(r)===key)
  const lastPlace=legs.filter(r=>arrival(r)===key&&r.Type!=='loop').at(-1)||prior
  const city=places.at(-1)||(legs.some(r=>r.Type==='home'&&r.Date<key)?lastPlace:prior)||lastPlace
- const title=city.City==='Andorra la Vella'?'Andorra':city.City
+ const title=calendarName(city)
  const trip=city.Type==='home'?'London':city.Trip
- const route=[prior?.City,...legs.filter(r=>arrival(r)===key&&r.Type!=='loop'&&!r.City.includes('Airport')&&r.Type!=='layover').map(r=>r.City)].filter(Boolean).filter((x,i,a)=>x!==a[i-1])
+ const route=[prior&&prior.Type!=='start'?calendarName(prior):null,...legs.filter(r=>arrival(r)===key&&r.Type!=='loop'&&!r.City.includes('Airport')&&r.Type!=='layover').map(calendarName)].filter(Boolean).filter((x,i,a)=>x!==a[i-1])
  const overnight=legs.find(r=>r.Date===key&&arrival(r)>key)
  if(!route.length)route.push(title)
  const label=route.join(' → ')+(overnight?' · Overnight to '+overnight.City:'')+(transfer.length?' · Via '+transfer.map(r=>r.City).join(', '):'')
@@ -383,9 +392,9 @@ function calendarPage(){
   let cells=['M','T','W','T','F','S','S'].map(x=>'<small>'+x+'</small>').join('')+'<span></span>'.repeat(offset)
   for(let n=1;n<=size;n++){
    const key=isoDay(new Date(Date.UTC(2026,m,n)))
-   if(key<rows[0].Date||key>(rows[last].EndDate||rows[last].Date)){cells+='<span class="off">'+n+'</span>';continue}
+   if(key<calendarStart||key>(rows[last].EndDate||rows[last].Date)){cells+='<span class="off">'+n+'</span>';continue}
    const d=dayPlan(key)
-   cells+='<button class="day" style="--ink:'+tripColor(d.trip)+'" title="'+esc(d.label)+'" data-day="'+key+'" onclick="selectDay(this)"><strong>'+n+'</strong><span>'+esc(d.title)+'</span></button>'
+   cells+='<button class="day '+(d.trip==='London'?'homeDay':'awayDay')+'" style="--ink:'+tripColor(d.trip)+'" title="'+esc(d.label)+'" data-day="'+key+'" onclick="selectDay(this)"><strong>'+n+'<i role="img" aria-label="'+esc(d.city.Country)+'">'+flag(d.city)+'</i></strong><span>'+esc(d.title)+'</span></button>'
   }
   return '<section class="month"><h3>'+['September','October','November','December'][index]+'</h3><div class="days">'+cells+'</div></section>'
  }).join('')
@@ -394,7 +403,7 @@ function calendarPage(){
 function selectDay(button){
  const key=button.dataset.day,d=dayPlan(key)
  sheet.querySelector('.chosen')?.classList.remove('chosen');button.classList.add('chosen')
- $('dayInfo').innerHTML='<strong style="color:'+tripColor(d.trip)+'">'+date({Date:key})+' · '+esc(d.trip)+'</strong><div>'+esc(d.label)+'</div>'
+ $('dayInfo').innerHTML='<strong style="color:'+tripColor(d.trip)+'">'+flag(d.city)+' '+date({Date:key})+' · '+esc(d.trip)+'</strong><div>'+esc(d.label)+'</div>'
 }
 
 // Each optional album can replace its legacy entry without changing site or itinerary files.
@@ -421,8 +430,8 @@ async function loadAlbums(){
  await Promise.all(Array.from({length:5},worker))
  if(mode==='tour'&&(progress===1||rows[idx].Type==='loop'))showCard()
  if(sheet.open&&$('chips')){
-  const scroll=sheet.scrollTop,hidden=albumsByTrip.map((g,i)=>$('album'+i).hidden)
-  albums();hidden.forEach((h,i)=>{if(h)toggleAlbum(i,false)});sheet.scrollTop=scroll
+  const scroll=sheet.scrollTop,selected=Number($('chips').dataset.active)
+  albums(selected);sheet.scrollTop=scroll
  }
  if(!rows.some(r=>r.pics.some(p=>p.startsWith('sample/'))))$('credit').textContent=$('credit').textContent.replace('  ·  Includes sample photos','')
 }
